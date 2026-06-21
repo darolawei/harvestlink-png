@@ -50,7 +50,9 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-const basePath = process.env.BASE_PATH ?? "/";
+const basePath = process.env.GITHUB_PAGES === "true"
+  ? `/${process.env.GITHUB_REPOSITORY?.split("/")[1] ?? "harvestlink-png"}/`
+  : process.env.BASE_PATH ?? "/";
 
 export default defineConfig({
   base: basePath,
