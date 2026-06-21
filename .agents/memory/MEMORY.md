@@ -1,0 +1,1 @@
+- [HarvestLink auth setup](harvestlink-auth.md) — session auth with bcryptjs + express-session + connect-pg-simple; custom-fetch needs credentials:"include" for cookies to work

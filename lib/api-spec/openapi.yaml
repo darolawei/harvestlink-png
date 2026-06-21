@@ -1,0 +1,701 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: HarvestLink PNG API - AI-powered food security platform for Papua New Guinea
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication and user management
+  - name: farmers
+    description: Farmer profiles and crop listings
+  - name: listings
+    description: Crop surplus listings
+  - name: market
+    description: Market prices and demand
+  - name: ai
+    description: AI-powered crop diagnosis and assistant
+  - name: weather
+    description: Weather and climate alerts
+  - name: impact
+    description: Impact dashboard and statistics
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created and logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "409":
+          description: Username already taken
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in with username and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out the current user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get the currently logged-in user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+
+  /farmers:
+    get:
+      operationId: listFarmers
+      tags: [farmers]
+      summary: List all farmers
+      responses:
+        "200":
+          description: List of farmers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Farmer"
+    post:
+      operationId: createFarmer
+      tags: [farmers]
+      summary: Register a new farmer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FarmerInput"
+      responses:
+        "201":
+          description: Farmer created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Farmer"
+
+  /farmers/{id}:
+    get:
+      operationId: getFarmer
+      tags: [farmers]
+      summary: Get a farmer by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Farmer found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Farmer"
+        "404":
+          description: Not found
+
+  /listings:
+    get:
+      operationId: listListings
+      tags: [listings]
+      summary: List all crop surplus listings
+      parameters:
+        - name: crop_type
+          in: query
+          schema:
+            type: string
+        - name: region
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+    post:
+      operationId: createListing
+      tags: [listings]
+      summary: Create a new crop surplus listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListingInput"
+      responses:
+        "201":
+          description: Listing created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+
+  /listings/{id}:
+    get:
+      operationId: getListing
+      tags: [listings]
+      summary: Get a listing by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Listing found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateListing
+      tags: [listings]
+      summary: Update a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListingUpdate"
+      responses:
+        "200":
+          description: Listing updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+    delete:
+      operationId: deleteListing
+      tags: [listings]
+      summary: Delete a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /market-prices:
+    get:
+      operationId: listMarketPrices
+      tags: [market]
+      summary: Get current market prices for crops
+      responses:
+        "200":
+          description: Market prices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketPrice"
+    post:
+      operationId: createMarketPrice
+      tags: [market]
+      summary: Add a market price entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarketPriceInput"
+      responses:
+        "201":
+          description: Market price added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketPrice"
+
+  /weather-alerts:
+    get:
+      operationId: listWeatherAlerts
+      tags: [weather]
+      summary: Get active weather and climate alerts
+      responses:
+        "200":
+          description: Weather alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeatherAlert"
+
+  /ai/diagnose:
+    post:
+      operationId: diagnoseCrop
+      tags: [ai]
+      summary: Diagnose crop disease from description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiagnoseInput"
+      responses:
+        "200":
+          description: Diagnosis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiagnoseResult"
+
+  /ai/market-advice:
+    post:
+      operationId: getMarketAdvice
+      tags: [ai]
+      summary: Get AI-powered market and pricing advice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarketAdviceInput"
+      responses:
+        "200":
+          description: Market advice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketAdviceResult"
+
+  /impact/stats:
+    get:
+      operationId: getImpactStats
+      tags: [impact]
+      summary: Get platform impact statistics
+      responses:
+        "200":
+          description: Impact statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImpactStats"
+
+  /impact/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [impact]
+      summary: Get recent platform activity
+      responses:
+        "200":
+          description: Recent activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    AuthUser:
+      type: object
+      required: [id, username, email, role, displayName]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [farmer, buyer, officer]
+        displayName:
+          type: string
+        region:
+          type: ["string", "null"]
+
+    RegisterInput:
+      type: object
+      required: [username, email, password, role, displayName]
+      properties:
+        username:
+          type: string
+          minLength: 3
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        role:
+          type: string
+          enum: [farmer, buyer, officer]
+        displayName:
+          type: string
+        region:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    Farmer:
+      type: object
+      required: [id, name, region, phone, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        region:
+          type: string
+        village:
+          type: ["string", "null"]
+        phone:
+          type: string
+        cropTypes:
+          type: array
+          items:
+            type: string
+        bio:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    FarmerInput:
+      type: object
+      required: [name, region, phone]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        region:
+          type: string
+        village:
+          type: string
+        phone:
+          type: string
+        cropTypes:
+          type: array
+          items:
+            type: string
+        bio:
+          type: string
+
+    Listing:
+      type: object
+      required: [id, farmerId, farmerName, cropType, quantityKg, pricePerKg, region, status, createdAt]
+      properties:
+        id:
+          type: integer
+        farmerId:
+          type: integer
+        farmerName:
+          type: string
+        cropType:
+          type: string
+        quantityKg:
+          type: number
+        pricePerKg:
+          type: number
+        region:
+          type: string
+        village:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [available, reserved, sold]
+        harvestDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ListingInput:
+      type: object
+      required: [farmerId, cropType, quantityKg, pricePerKg, region]
+      properties:
+        farmerId:
+          type: integer
+        cropType:
+          type: string
+        quantityKg:
+          type: number
+        pricePerKg:
+          type: number
+        region:
+          type: string
+        village:
+          type: string
+        description:
+          type: string
+        harvestDate:
+          type: string
+
+    ListingUpdate:
+      type: object
+      properties:
+        quantityKg:
+          type: number
+        pricePerKg:
+          type: number
+        status:
+          type: string
+          enum: [available, reserved, sold]
+        description:
+          type: string
+
+    MarketPrice:
+      type: object
+      required: [id, cropType, pricePerKg, market, updatedAt]
+      properties:
+        id:
+          type: integer
+        cropType:
+          type: string
+        pricePerKg:
+          type: number
+        market:
+          type: string
+        trend:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+          format: date-time
+
+    MarketPriceInput:
+      type: object
+      required: [cropType, pricePerKg, market]
+      properties:
+        cropType:
+          type: string
+        pricePerKg:
+          type: number
+        market:
+          type: string
+        trend:
+          type: string
+
+    WeatherAlert:
+      type: object
+      required: [id, region, alertType, severity, message, issuedAt]
+      properties:
+        id:
+          type: integer
+        region:
+          type: string
+        alertType:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high]
+        message:
+          type: string
+        issuedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: ["string", "null"]
+
+    DiagnoseInput:
+      type: object
+      required: [cropType, symptoms]
+      properties:
+        cropType:
+          type: string
+        symptoms:
+          type: string
+        region:
+          type: string
+        language:
+          type: string
+          enum: [english, tok_pisin]
+
+    DiagnoseResult:
+      type: object
+      required: [disease, confidence, treatment, prevention]
+      properties:
+        disease:
+          type: string
+        confidence:
+          type: string
+        symptoms_matched:
+          type: array
+          items:
+            type: string
+        treatment:
+          type: string
+        prevention:
+          type: string
+        urgency:
+          type: string
+          enum: [low, medium, high, critical]
+        seek_expert:
+          type: boolean
+
+    MarketAdviceInput:
+      type: object
+      required: [cropType, quantityKg, region]
+      properties:
+        cropType:
+          type: string
+        quantityKg:
+          type: number
+        region:
+          type: string
+        targetMarket:
+          type: string
+
+    MarketAdviceResult:
+      type: object
+      required: [recommendation, estimatedRevenue, bestMarkets, optimalTiming]
+      properties:
+        recommendation:
+          type: string
+        estimatedRevenue:
+          type: number
+        bestMarkets:
+          type: array
+          items:
+            type: string
+        optimalTiming:
+          type: string
+        transportTips:
+          type: string
+
+    ImpactStats:
+      type: object
+      required: [totalFarmers, activeListings, totalKgConnected, avgPriceImprovement, regionsServed, diagnosesCompleted]
+      properties:
+        totalFarmers:
+          type: integer
+        activeListings:
+          type: integer
+        totalKgConnected:
+          type: number
+        avgPriceImprovement:
+          type: number
+        regionsServed:
+          type: integer
+        diagnosesCompleted:
+          type: integer
+        weeklyGrowth:
+          type: number
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, region, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [listing_created, listing_sold, diagnosis_completed, price_alert, farmer_joined]
+        description:
+          type: string
+        region:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
